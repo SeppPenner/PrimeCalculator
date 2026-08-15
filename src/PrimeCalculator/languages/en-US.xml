@@ -15,5 +15,13 @@
       <Key>IsntPrime</Key>
       <Value>is no prime number.</Value>
     </Word>
+    <Word>
+      <Key>NoNumber</Key>
+      <Value>Please enter an integer.</Value>
+    </Word>
+    <Word>
+      <Key>ErrorTitle</Key>
+      <Value>Error</Value>
+    </Word>
 	</Words>
 </Language>

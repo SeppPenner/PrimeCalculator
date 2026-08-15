@@ -123,12 +123,14 @@ public partial class PrimeCalculator : Form
             }
             else
             {
-                this.richTextBoxPrime.Text = $@"{number} {this.languageManager.GetWord("IsntPrime")}";
+                this.richTextBoxPrime.Text = $@"{this.languageManager.GetWord("NoNumber")}";
             }
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message + ex.StackTrace, ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            var title = this.languageManager.GetWord("ErrorTitle");
+            var text = $"{ex.Message}{Environment.NewLine}{Environment.NewLine}{ex.StackTrace}";
+            MessageBox.Show(text, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }
