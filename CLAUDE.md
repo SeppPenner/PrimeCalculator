@@ -158,6 +158,14 @@ Do not silently "clean up" these, they are existing behaviour:
   from being flagged.
 - **`.gitattributes` sets `* text=auto`**, every rule of the Visual Studio template below it is
   commented out. Any binary file that must not be normalized needs its own rule.
+- **The Inno Setup compile prints one warning.** `PrivilegesRequired` defaults to `admin` while the
+  quick launch icon writes below `{userappdata}`. That icon is limited to Windows 7 and older with
+  `OnlyBelowVersion: 0,6.1`, so it is never created in practice. Removing the line would make the
+  compile silent, it changes nothing else.
+- **`Setup/PrimeCalculator-Setup.iss` is UTF-8 with BOM.** The BOM is what makes Inno Setup read the
+  file as UTF-8, without it the system code page decides and the publisher name turns into
+  `HÃ¤mmer Electronics` on a machine that is not on Windows-1252. An editor that saves "UTF-8
+  without BOM" silently breaks this.
 
 ## Releasing
 
@@ -181,6 +189,13 @@ the `Changelog.md` has four parts (`1.0.8.0`), the tag has three (`1.0.8`).
 `src/PrimeCalculator/bin/publish` and removes the `*.pdb` files. It ends with `pause`, so it waits
 for a key press. The `cd ..\src` in its first line is relative to the working directory, so it has
 to be started from the `Setup` folder.
+
+The publish is **self contained** for `win-x64` (`-r win-x64 --self-contained true`), so the target
+machine needs no installed .NET desktop runtime. That is what makes the publish folder about 118 MB
+and 275 files and the installer about 36 MB, against 1,4 MB and 9 files for a framework dependent
+build. Whether it worked is visible in `PrimeCalculator.runtimeconfig.json`: `includedFrameworks`
+means self contained, a `frameworks` block means the runtime has to be installed on the target
+machine.
 
 ## Git
 
