@@ -25,6 +25,18 @@ public partial class PrimeCalculator : Form
     private readonly ILanguageManager languageManager = new LanguageManager();
 
     /// <summary>
+    /// The number of the last check, or <c>null</c> if the last input was not a number.
+    /// </summary>
+    private int? lastNumber;
+
+    /// <summary>
+    /// The key of the word that describes the last result, or an empty string as long as the button was not
+    /// pressed yet. The key is kept instead of the finished text, so that the answer can be written again in
+    /// another language.
+    /// </summary>
+    private string lastResultKey = string.Empty;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="PrimeCalculator"/> class.
     /// </summary>
     public PrimeCalculator()
@@ -103,6 +115,7 @@ public partial class PrimeCalculator : Form
     private void OnLanguageChanged(object sender, EventArgs e)
     {
         this.buttonPrimeCalc.Text = this.languageManager.GetCurrentLanguage().GetWord("CalculatePrime");
+        this.ShowLastResult();
     }
 
     /// <summary>
@@ -118,13 +131,16 @@ public partial class PrimeCalculator : Form
 
             if (isParsedSuccessfully)
             {
-                var isPrime = this.calculator.Calc(number);
-                this.richTextBoxPrime.Text = isPrime ? $@"{number} {this.languageManager.GetWord("IsPrime")}" : $@"{number} {this.languageManager.GetWord("IsntPrime")}";
+                this.lastNumber = number;
+                this.lastResultKey = this.calculator.Calc(number) ? "IsPrime" : "IsntPrime";
             }
             else
             {
-                this.richTextBoxPrime.Text = $@"{this.languageManager.GetWord("NoNumber")}";
+                this.lastNumber = null;
+                this.lastResultKey = "NoNumber";
             }
+
+            this.ShowLastResult();
         }
         catch (Exception ex)
         {
@@ -132,5 +148,20 @@ public partial class PrimeCalculator : Form
             var text = $"{ex.Message}{Environment.NewLine}{Environment.NewLine}{ex.StackTrace}";
             MessageBox.Show(text, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+    }
+
+    /// <summary>
+    /// Writes the last result into the rich text box in the current language. Does nothing as long as the
+    /// button was not pressed yet, so that the box stays empty at startup.
+    /// </summary>
+    private void ShowLastResult()
+    {
+        if (this.lastResultKey.Length == 0)
+        {
+            return;
+        }
+
+        var word = this.languageManager.GetWord(this.lastResultKey);
+        this.richTextBoxPrime.Text = this.lastNumber is null ? $@"{word}" : $@"{this.lastNumber} {word}";
     }
 }

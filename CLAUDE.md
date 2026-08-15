@@ -135,9 +135,12 @@ Do not silently "clean up" these, they are existing behaviour:
   `SelectedIndexChanged`, which calls `SetCurrentLanguageFromName`, which fires the event. The
   language manager fires it on every call, even when the language does not actually change. Reorder
   those three calls and the button keeps the English designer text `Calculate prime`.
-- **Only the button is translated.** `OnLanguageChanged` updates `buttonPrimeCalc` and nothing else.
-  The answer in the rich text box is not rewritten when the language changes, it keeps the wording
-  of the language that was active when the button was pressed.
+- **The answer is stored as a word key, not as finished text.** `ButtonPrimeCalcClick` remembers the
+  number in `lastNumber` and the word key (`IsPrime`, `IsntPrime`, `NoNumber`) in `lastResultKey`,
+  and `ShowLastResult` builds the sentence from those two. That is what lets `OnLanguageChanged`
+  write the same answer again in the other language. An empty `lastResultKey` means the button was
+  never pressed, and the rich text box stays empty. A new answer needs a new key, not a new string
+  in the code.
 - **The language combo box shows names, not identifiers.** It is filled from `ILanguage.Name`
   (`Deutsch`, `English (US)`) and read back with `SetCurrentLanguageFromName`. The identifiers
   (`de-DE`, `en-US`) never appear in the UI. Index 0 is `Deutsch` because the languages are loaded
