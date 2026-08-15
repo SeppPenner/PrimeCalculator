@@ -9,10 +9,11 @@ dozen lines behind the interface `IPrimeCalc`, which is what the `README.md` adv
 of library". The repository is **not** published as a NuGet package: no `GeneratePackageOnBuild`,
 no push script. What it ships is an Inno Setup installer.
 
-One solution `src/PrimeCalculator.sln` with exactly one project:
+One solution `src/PrimeCalculator.sln` with exactly two projects:
 
 - `src/PrimeCalculator/PrimeCalculator.csproj`, `OutputType` `WinExe`, `UseWindowsForms`,
-  `RuntimeIdentifiers` `win-x64`, target framework `net10.0-windows`.
+  `RuntimeIdentifiers` `win-x64`, target framework `net10.0-windows`, the actual application.
+- `src/PrimeCalculator.Tests/PrimeCalculator.Tests.csproj`, MSTest, added in version 1.0.8.0.
 
 Layout inside `src/PrimeCalculator`:
 
@@ -30,6 +31,18 @@ Layout inside `src/PrimeCalculator`:
   Both exist a second time in the repository root, the copies below `src` are the ones the build and
   the installer use.
 
+Layout inside `src/PrimeCalculator.Tests`:
+
+- `PrimeCalcTests.cs`: everything below two, small and large primes, small and large composites, the
+  squares of primes, and a comparison against a sieve of Eratosthenes over the numbers up to
+  100000. The sieve is built inside the test so that the expected values do not come from the class
+  under test.
+- `GlobalUsings.cs`: all usings of the test project.
+
+There is nothing to test in the form: the window is wired up in the designer file and every method
+of `PrimeCalculator.cs` touches a control. `PrimeCalc` is the part with logic, and it has no
+dependencies at all.
+
 Repository root: `README.md` (the only user documentation, with the usage sample and the
 screenshot), `Changelog.md`, `License.txt` (MIT), `Screenshot.PNG`, `Calculator.ico`,
 `.gitattributes` and `.gitignore`. `Setup/` holds the Inno Setup script, the build batch and the
@@ -41,9 +54,15 @@ committed installer. There is no `Updating.md` and no `HowToUse.md`.
 dotnet build src/PrimeCalculator.sln -c Release
 ```
 
-- Single target framework `net10.0-windows`, no multi-targeting. `RuntimeIdentifiers` is `win-x64`.
-- All build properties live directly in `src/PrimeCalculator/PrimeCalculator.csproj`. There is **no**
-  `Directory.Build.props` in this repository.
+```powershell
+dotnet test src/PrimeCalculator.sln
+```
+
+- Single target framework `net10.0-windows` in both projects, no multi-targeting.
+  `RuntimeIdentifiers` is `win-x64` in the application project. The test project is
+  `net10.0-windows` as well and sets `UseWindowsForms`, because it references a project that does.
+- All build properties live directly in the two `.csproj` files and are duplicated there. There is
+  **no** `Directory.Build.props` in this repository.
 - `TreatWarningsAsErrors` is enabled, so every warning breaks the build, NuGet warnings (`NU****`)
   from restore included. A clean build reports zero warnings, keep it that way.
 - `NU1803` (HTTP source usage during restore) is the one warning suppressed via `NoWarn`. Fix
@@ -54,8 +73,13 @@ dotnet build src/PrimeCalculator.sln -c Release
 - Restore needs nuget.org. If a private feed is configured globally on the machine and answers 404
   for public packages, restore fails with `NU1301`. Then build with an explicit source:
   `dotnet build src/PrimeCalculator.sln --source https://api.nuget.org/v3/index.json`.
-- There are no tests. A behaviour change is verified by running the built executable and using it:
-  enter a number, press the button, read the answer, switch the language.
+- Tests are MSTest, in the single test project `src/PrimeCalculator.Tests`, which follows the same
+  package set as the sibling repositories: `Microsoft.NET.Test.Sdk`, `MSTest.TestAdapter`,
+  `MSTest.TestFramework`, `coverlet.collector` and `GitVersion.MsBuild`. `dotnet test` runs 23
+  tests, they need no network and no fixture outside the repository and they write nothing to disk.
+  Never claim a test run happened without running it.
+- Beyond the tests, a behaviour change in the form is verified by running the built executable and
+  using it: enter a number, press the button, read the answer, switch the language.
 
 ## Code conventions
 
