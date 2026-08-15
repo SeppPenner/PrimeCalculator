@@ -122,9 +122,11 @@ file produces a diff over the whole file for a two line change.
 
 Do not silently "clean up" these, they are existing behaviour:
 
-- **The installer is committed although `.gitignore` excludes it.** `.gitignore` lists `*.exe`, so
-  `Setup/PrimeCalculator-Setup.exe` only gets into a commit with `git add -f`. That is intended, the
-  installer is the release artifact of this repository.
+- **The installer is not in the repository.** Up to version 1.0.8.0 it was committed with
+  `git add -f`, against the `*.exe` rule in `.gitignore`, and it grew the history by its full size
+  with every release. Since 1.0.9.0 it is attached to the GitHub release of the tag instead. Never
+  bring it back with `git add -f`, and do not try to remove the old copies from the history either,
+  that would rewrite the commits the existing tags point at.
 - **Two ways to reach a word.** `ButtonPrimeCalcClick` uses `this.languageManager.GetWord(key)`,
   `OnLanguageChanged` uses `this.languageManager.GetCurrentLanguage().GetWord(key)`. Both end up in
   the same place, the manager just forwards to the current language. Keep using the short form in
@@ -174,16 +176,32 @@ Do not silently "clean up" these, they are existing behaviour:
    `* **Version 1.0.8.0 (2026-08-15)** : Short description.`
 3. Set `MyAppVersion` in `Setup/PrimeCalculator-Setup.iss` to the same four part version.
 4. Commit that.
-5. Tag the commit with the plain version number, no `v` prefix (`1.0.8`, `1.0.7`, ...). The existing
+5. Tag the commit with the plain version number, no `v` prefix (`1.0.9`, `1.0.8`, ...). The existing
    tags are lightweight tags, create new ones the same way.
-6. Run `Setup/build-setup-files.bat`, then compile `Setup/PrimeCalculator-Setup.iss` with
+6. Push the commits and the tag.
+7. Run `Setup/build-setup-files.bat`, then compile `Setup/PrimeCalculator-Setup.iss` with
    `ISCC.exe`.
-7. Commit the rebuilt `Setup/PrimeCalculator-Setup.exe` with `git add -f`.
-8. Push the commits and the tag.
+8. Create the GitHub release for the tag and attach `Setup/PrimeCalculator-Setup.exe` to it. The
+   installer is **not** committed, see the known quirks.
 
 The tag has to exist **before** the publish, otherwise GitVersion burns a prerelease version such as
-`1.0.8-3+Branch.master.Sha...` into the shipped executable and into the window title. The version in
-the `Changelog.md` has four parts (`1.0.8.0`), the tag has three (`1.0.8`).
+`1.0.9-3+Branch.master.Sha...` into the shipped executable and into the window title. The version in
+the `Changelog.md` has four parts (`1.0.9.0`), the tag has three (`1.0.9`).
+
+The GitHub CLI is not installed on this machine, so the release is created over the REST API. The
+token is the one `git push` already uses, it lives in the Windows Credential Manager and must never
+be written into a file or printed:
+
+```powershell
+$c = "protocol=https`nhost=github.com`n`n" | git credential fill
+$tok = ($c | Select-String '^password=').ToString().Split('=', 2)[1]
+$headers = @{ Authorization = "Bearer $tok"; 'User-Agent' = 'release'; Accept = 'application/vnd.github+json' }
+```
+
+`POST https://api.github.com/repos/SeppPenner/PrimeCalculator/releases` with `tag_name`, `name` and
+`body` creates the release, the `upload_url` it returns takes the installer as
+`application/octet-stream` under `?name=PrimeCalculator-Setup.exe`. Upload the file as raw bytes
+(`-InFile`), not as a string, a 37 MB binary read through a string is corrupted.
 
 `Setup/build-setup-files.bat` deletes every `bin` and `obj` below `src`, publishes to
 `src/PrimeCalculator/bin/publish` and removes the `*.pdb` files. It ends with `pause`, so it waits
