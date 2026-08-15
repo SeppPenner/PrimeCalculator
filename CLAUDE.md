@@ -158,10 +158,10 @@ Do not silently "clean up" these, they are existing behaviour:
   from being flagged.
 - **`.gitattributes` sets `* text=auto`**, every rule of the Visual Studio template below it is
   commented out. Any binary file that must not be normalized needs its own rule.
-- **The Inno Setup compile prints one warning.** `PrivilegesRequired` defaults to `admin` while the
-  quick launch icon writes below `{userappdata}`. That icon is limited to Windows 7 and older with
-  `OnlyBelowVersion: 0,6.1`, so it is never created in practice. Removing the line would make the
-  compile silent, it changes nothing else.
+- **The Inno Setup compile is warning free, keep it that way.** It used to print one warning,
+  because `PrivilegesRequired` defaults to `admin` while the quick launch icon wrote below
+  `{userappdata}`. Any new entry below `{userappdata}` or another per user area brings that warning
+  back.
 - **`Setup/PrimeCalculator-Setup.iss` is UTF-8 with BOM.** The BOM is what makes Inno Setup read the
   file as UTF-8, without it the system code page decides and the publisher name turns into
   `HÃ¤mmer Electronics` on a machine that is not on Windows-1252. An editor that saves "UTF-8
