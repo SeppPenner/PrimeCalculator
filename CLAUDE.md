@@ -148,9 +148,6 @@ Do not silently "clean up" these, they are existing behaviour:
   `Application.ProductName + " " + Application.ProductVersion`, and `ProductVersion` is the
   informational version, so an untagged build shows something like
   `PrimeCalculator 1.0.8-1+Branch.master.Sha...`. A release build shows the plain version.
-- **`README.md` promises a `PrimeCalcExample`.** The headline and the second sentence mention a
-  project of that name. It does not exist in this repository, `PrimeCalc` and `IPrimeCalc` are what
-  the sample under "Basic usage" refers to.
 - **AppVeyor badge without CI in the repository.** `README.md` links an AppVeyor build that is
   configured outside of this repository. There is no `.github` folder and no pipeline file here.
 - **`src/PrimeCalculator.sln.DotSettings`** is tracked and holds nothing but a ReSharper user

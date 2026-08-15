@@ -1,9 +1,10 @@
-PrimeCalculator and PrimeCalcExample
-====================================
+PrimeCalculator
+===============
 
-PrimeCalculator is a software to to calculate prime numbers.
+PrimeCalculator is a Windows Forms application that checks whether a number is a prime number.
 
-PrimeCalcExample is a kind of 'library' to calculate prime numbers in C#.
+PrimeCalc is the class that does the check. It has no dependencies and can be used on its own, see
+the basic usage below.
 
 [![Build status](https://ci.appveyor.com/api/projects/status/f171s7bi5k9qwi5x?svg=true)](https://ci.appveyor.com/project/SeppPenner/primecalculator)
 [![GitHub issues](https://img.shields.io/github/issues/SeppPenner/PrimeCalculator.svg)](https://github.com/SeppPenner/PrimeCalculator/issues)
