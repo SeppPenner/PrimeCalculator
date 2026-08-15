@@ -30,21 +30,27 @@ public class PrimeCalc : IPrimeCalc
             return false;
         }
 
-        var i = 2;
-        var isPrime = true;
-
-        while (i < n - 1 && isPrime)
+        if (n <= 3)
         {
-            if (n % i == 0)
+            return true;
+        }
+
+        if (n % 2 == 0)
+        {
+            return false;
+        }
+
+        // A composite number always has a divisor that is not greater than its square root, so the search can
+        // stop there instead of running up to the number itself. The product is calculated as a long, because
+        // divisor * divisor overflows an int shortly below int.MaxValue.
+        for (var divisor = 3; (long)divisor * divisor <= n; divisor += 2)
+        {
+            if (n % divisor == 0)
             {
-                isPrime = false;
-            }
-            else
-            {
-                i++;
+                return false;
             }
         }
 
-        return isPrime;
+        return true;
     }
 }

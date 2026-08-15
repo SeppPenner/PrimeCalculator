@@ -84,6 +84,7 @@ public class PrimeCalcTests
     /// blocks the user interface thread for seconds.
     /// </summary>
     [TestMethod]
+    [Timeout(5000)]
     public void CalcReturnsTrueForTheLargestPrimeOfAnInt()
     {
         Assert.IsTrue(this.calculator.Calc(int.MaxValue));
@@ -93,6 +94,7 @@ public class PrimeCalcTests
     /// Checks whether a large composite number is rejected.
     /// </summary>
     [TestMethod]
+    [Timeout(5000)]
     public void CalcReturnsFalseForALargeCompositeNumber()
     {
         Assert.IsFalse(this.calculator.Calc(int.MaxValue - 1));
