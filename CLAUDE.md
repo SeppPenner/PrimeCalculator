@@ -12,7 +12,7 @@ no push script. What it ships is an Inno Setup installer.
 One solution `src/PrimeCalculator.sln` with exactly one project:
 
 - `src/PrimeCalculator/PrimeCalculator.csproj`, `OutputType` `WinExe`, `UseWindowsForms`,
-  `RuntimeIdentifiers` `win-x64`, target framework `net9.0-windows`.
+  `RuntimeIdentifiers` `win-x64`, target framework `net10.0-windows`.
 
 Layout inside `src/PrimeCalculator`:
 
@@ -41,7 +41,7 @@ committed installer. There is no `Updating.md` and no `HowToUse.md`.
 dotnet build src/PrimeCalculator.sln -c Release
 ```
 
-- Single target framework `net9.0-windows`, no multi-targeting. `RuntimeIdentifiers` is `win-x64`.
+- Single target framework `net10.0-windows`, no multi-targeting. `RuntimeIdentifiers` is `win-x64`.
 - All build properties live directly in `src/PrimeCalculator/PrimeCalculator.csproj`. There is **no**
   `Directory.Build.props` in this repository.
 - `TreatWarningsAsErrors` is enabled, so every warning breaks the build, NuGet warnings (`NU****`)
