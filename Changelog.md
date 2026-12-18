@@ -1,6 +1,5 @@
 # Change history
 
-* **Version 1.0.11.0 (2026-12-18)** : Updated the NuGet packages and moved to Net 11.0.
 * **Version 1.0.10.0 (2026-12-18)** : Updated the NuGet packages and moved to Net 11.0.
 * **Version 1.0.9.0 (2026-08-15)** : Corrected the readme, the answer now follows the language switch, removed the dead quick launch icon from the setup, the installer is shipped as a release asset instead of being committed.
 * **Version 1.0.8.0 (2026-08-15)** : Updated nuget packages, moved to Net 10.0, added a test project, fixed the error message box and the handling of invalid input, the prime check now stops at the square root, the setup content is published self contained.
